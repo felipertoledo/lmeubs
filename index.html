@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laudo Ligeiro — LME · CEAF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F8FA; --ink:#1B2A4A; --ink-soft:#445173; --line:#D4D9E0;
+  --field:#FFFFFF; --field-line:#C3CAD6; --teal:#14716B; --teal-d:#0E5C5C;
+  --amber:#B45309; --amber-bg:#FEF3E2; --stamp:#B91C1C; --ok-bg:#E6F4EE;
+  --shadow:0 1px 2px rgba(27,42,74,.06),0 8px 24px rgba(27,42,74,.07);
+  --r:10px;
+}
+[data-theme="dark"]{
+  --paper:#0F1722; --ink:#E8ECF3; --ink-soft:#9AA7BE; --line:#243042;
+  --field:#16202E; --field-line:#2C3A4F; --teal:#3BB3A6; --teal-d:#2A8F86;
+  --amber:#E0A155; --amber-bg:#2A2113; --stamp:#F0736B; --ok-bg:#16322A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Inter Tight",system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 120px}
+
+/* ---------- top bar ---------- */
+header.app{
+  position:sticky;top:0;z-index:40;background:var(--paper);
+  border-bottom:1px solid var(--line);
+}
+.bar{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.brandmark{
+  width:42px;height:42px;border-radius:9px;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;font-family:"Archivo";font-weight:800;font-size:17px;
+  letter-spacing:-.5px;flex-shrink:0;
+}
+[data-theme="dark"] .brandmark{background:var(--teal);color:#06120F}
+.brandtext h1{font-family:"Archivo";font-weight:800;font-size:19px;margin:0;letter-spacing:-.4px}
+.brandtext p{margin:0;font-size:11px;color:var(--ink-soft);font-family:"JetBrains Mono";letter-spacing:.5px;text-transform:uppercase}
+.bar .sp{flex:1}
+.iconbtn{
+  border:1px solid var(--line);background:var(--field);color:var(--ink);
+  border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;font-family:"Inter Tight";font-weight:500;
+}
+.iconbtn:hover{border-color:var(--teal)}
+
+/* ---------- field-number rail ---------- */
+.fieldnum{
+  font-family:"JetBrains Mono";font-weight:600;font-size:11px;color:var(--paper);
+  background:var(--ink);border-radius:5px;padding:2px 6px;display:inline-block;min-width:24px;text-align:center;
+}
+[data-theme="dark"] .fieldnum{background:var(--teal);color:#06120F}
+
+/* ---------- sections ---------- */
+section.card{
+  background:var(--field);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);margin-top:18px;overflow:hidden;
+}
+.card-h{
+  display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);
+  cursor:pointer;user-select:none;
+}
+.card-h h2{font-family:"Archivo";font-weight:700;font-size:15px;margin:0;letter-spacing:-.2px;flex:1}
+.card-h .eyebrow{font-family:"JetBrains Mono";font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1px}
+.chev{transition:transform .2s;color:var(--ink-soft)}
+.card.collapsed .chev{transform:rotate(-90deg)}
+.card.collapsed .card-b{display:none}
+.card-b{padding:18px}
+
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:720px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+label.fl{display:block}
+label.fl > .lbl{
+  display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink-soft);
+  margin-bottom:5px;letter-spacing:.2px;
+}
+.req{color:var(--stamp);font-weight:700}
+input[type=text],input[type=number],input[type=email],input[type=tel],input[type=date],textarea,select{
+  width:100%;border:1px solid var(--field-line);background:var(--paper);color:var(--ink);
+  border-radius:8px;padding:9px 11px;font-family:"Inter Tight";font-size:14px;
+}
+.mono input,input.mono,.mono{font-family:"JetBrains Mono";letter-spacing:.3px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 18%,transparent)}
+textarea{resize:vertical;min-height:90px;line-height:1.55}
+
+.radio-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1px solid var(--field-line);background:var(--paper);border-radius:20px;padding:7px 14px;
+  font-size:13px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+}
+.chip input{display:none}
+.chip.on{border-color:var(--teal);background:var(--ok-bg);color:var(--teal-d);font-weight:600}
+[data-theme="dark"] .chip.on{color:var(--teal)}
+
+/* ---------- medication library ---------- */
+.libsearch{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.libsearch input{flex:1;min-width:200px}
+.libgroups{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.gtag{font-size:11px;font-family:"JetBrains Mono";padding:4px 9px;border-radius:6px;border:1px solid var(--field-line);background:var(--paper);cursor:pointer;color:var(--ink-soft)}
+.gtag.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+[data-theme="dark"] .gtag.on{background:var(--teal);color:#06120F;border-color:var(--teal)}
+.liblist{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:320px;overflow:auto;padding-right:4px}
+@media(max-width:720px){.liblist{grid-template-columns:1fr}}
+.libitem{
+  border:1px solid var(--field-line);background:var(--paper);border-radius:8px;padding:10px 12px;
+  cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:border-color .12s,transform .05s;
+}
+.libitem:hover{border-color:var(--teal);transform:translateY(-1px)}
+.libitem .n{font-weight:600;font-size:13.5px;line-height:1.25}
+.libitem .meta{font-family:"JetBrains Mono";font-size:10.5px;color:var(--ink-soft);display:flex;gap:8px;flex-wrap:wrap}
+.libitem .meta b{color:var(--teal-d);font-weight:600}
+[data-theme="dark"] .libitem .meta b{color:var(--teal)}
+
+/* ---------- selected meds table ---------- */
+.medrow{
+  border:1px solid var(--field-line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--paper);
+}
+.medrow-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.medrow-h .idx{font-family:"JetBrains Mono";font-weight:700;color:var(--teal-d);font-size:13px}
+[data-theme="dark"] .medrow-h .idx{color:var(--teal)}
+.medrow-h input.medname{flex:1;font-weight:500}
+.del{border:none;background:transparent;color:var(--stamp);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;border-radius:6px}
+.del:hover{background:color-mix(in srgb,var(--stamp) 12%,transparent)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+@media(max-width:560px){.months{grid-template-columns:repeat(3,1fr)}}
+.months .m{display:flex;flex-direction:column;gap:3px}
+.months .m span{font-size:9.5px;font-family:"JetBrains Mono";color:var(--ink-soft);text-transform:uppercase;letter-spacing:.5px}
+.months .m input{padding:6px 7px;text-align:center;font-family:"JetBrains Mono";font-size:13px}
+.medqline{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}
+@media(max-width:560px){.medqline{grid-template-columns:1fr}}
+.addmed{border:1px dashed var(--field-line);background:transparent;color:var(--teal-d);border-radius:8px;padding:10px;width:100%;cursor:pointer;font-weight:600;font-family:"Inter Tight"}
+[data-theme="dark"] .addmed{color:var(--teal)}
+.addmed:hover{border-color:var(--teal);background:var(--ok-bg)}
+.tinybtn{font-size:11px;padding:5px 9px;border:1px solid var(--field-line);background:var(--paper);border-radius:6px;cursor:pointer;color:var(--ink-soft);white-space:nowrap}
+.tinybtn:hover{border-color:var(--teal);color:var(--teal-d)}
+
+/* ---------- notice ---------- */
+.notice{
+  display:flex;gap:10px;align-items:flex-start;background:var(--amber-bg);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);
+  border-radius:9px;padding:11px 13px;font-size:12.5px;color:var(--amber);margin-top:16px;line-height:1.45;
+}
+.notice b{color:var(--amber)}
+
+/* ---------- action bar ---------- */
+.actions{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--field);
+  border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(27,42,74,.08);
+}
+.actions .inner{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{
+  border:none;border-radius:9px;padding:11px 18px;font-family:"Archivo";font-weight:700;font-size:14px;
+  cursor:pointer;letter-spacing:-.2px;display:inline-flex;align-items:center;gap:8px;
+}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d)}
+[data-theme="dark"] .btn.primary{color:#06120F}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--teal)}
+.actions .sp{flex:1}
+.savehint{font-size:11px;color:var(--ink-soft);font-family:"JetBrains Mono"}
+
+/* ===================== PRINT: LME OFICIAL ===================== */
+#lme{display:none}
+@media print{
+  @page{size:A4;margin:8mm}
+  header.app,.actions,.wrap{display:none !important}
+  #lme{display:block;color:#000;font-family:"Inter Tight",Arial,sans-serif}
+  body{background:#fff}
+  .lme-page{font-size:8.6pt;line-height:1.25;color:#000}
+  .lme-head{text-align:center;border:1.4pt solid #000;padding:4pt;margin-bottom:0}
+  .lme-head .gov{font-size:7.5pt;line-height:1.2}
+  .lme-head .ttl{font-weight:800;font-size:10pt;margin-top:3pt;font-family:"Archivo",Arial}
+  .lme-head .sub{font-size:7.5pt;margin-top:1pt}
+  .legend{display:flex;justify-content:space-between;font-size:6.8pt;padding:2pt 1pt;font-weight:600}
+  table.lme{width:100%;border-collapse:collapse;table-layout:fixed}
+  table.lme td{border:.6pt solid #000;padding:2.5pt 4pt;vertical-align:top}
+  .fnum{font-weight:800;font-size:7pt}
+  .fval{font-size:9pt;font-weight:600;margin-top:1pt;min-height:11pt;word-wrap:break-word}
+  .fval.big{font-size:9.5pt}
+  .anamn{min-height:80pt;white-space:pre-wrap}
+  .checks{font-size:8pt;display:flex;flex-wrap:wrap;gap:8pt;margin-top:2pt}
+  .ck{display:inline-flex;align-items:center;gap:3pt}
+  .box{display:inline-block;width:9pt;height:9pt;border:.8pt solid #000;text-align:center;line-height:8.5pt;font-size:8pt}
+  table.meds{width:100%;border-collapse:collapse;margin-top:0}
+  table.meds th,table.meds td{border:.6pt solid #000;padding:2pt 3pt;font-size:8pt}
+  table.meds th{background:#eee;font-size:6.8pt;text-transform:uppercase;font-weight:700}
+  .sig{margin-top:3pt;text-align:center;font-size:8pt;padding-top:14pt;border-top:.6pt solid #000}
+  .pgbreak{page-break-before:always}
+}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="bar">
+    <div class="brandmark">L</div>
+    <div class="brandtext">
+      <h1>Laudo Ligeiro</h1>
+      <p>LME · Componente Especializado</p>
+    </div>
+    <div class="sp"></div>
+    <button class="iconbtn" id="themeBtn" title="Tema claro/escuro">◐ Tema</button>
+    <button class="iconbtn" id="draftBtn" title="Rascunhos">⬓ Rascunhos</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ====== PRESCRITOR (persistente) ====== -->
+  <section class="card" id="cardPrescritor">
+    <div class="card-h" onclick="toggleCard('cardPrescritor')">
+      <span class="eyebrow">Salvo no navegador</span>
+      <h2>Médico e estabelecimento</h2>
+      <span class="chev">▾</span>
+    </div>
+    <div class="card-b">
+      <div class="grid g2">
+        <label class="fl"><span class="lbl"><span class="fieldnum">1</span> Nº CNES <span class="req">*</span></span><input type="text" id="cnes" class="mono" placeholder="0000000"></label>
+        <label class="fl"><span class="lbl"><span class="fieldnum">2</span> Estabelecimento solicitante</span><input type="text" id="estab" placeholder="USF 5 José Pascoal Rosolim"></label>
+        <label class="fl"><span class="lbl"><span class="fieldnum">14</span> Nome do médico solicitante <span class="req">*</span></span><input type="text" id="medico" placeholder="Felipe Ribeiro Toledo"></label>
+        <label class="fl"><span class="lbl"><span class="fieldnum">15</span> CNS do médico <span class="req">*</span></span><input type="text" id="cnsMed" class="mono" placeholder="000 0000 0000 0000"></label>
+        <label class="fl"><span class="lbl">CRM (carimbo)</span><input type="text" id="crm" placeholder="CRM-SP 216.986"></label>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn primary" style="padding:9px 16px;font-size:13px" onclick="savePrescritor()">Salvar meus dados</button>
+        <span class="savehint" id="prescritorSaved"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PACIENTE ====== -->
+  <section class="card" id="cardPaciente">
+    <div class="card-h" onclick="toggleCard('cardPaciente')">
+      <span class="eyebrow">Por solicitação</span>
+      <h2>Paciente</h2>
+      <span class="chev">▾</span>
+    </div>
+    <div class="card-b">
+      <div class="grid g2">
+        <label class="fl"><span class="lbl"><span class="fieldnum">3</span> Nome completo <span class="req">*</span></span><input type="text" id="pNome"></label>
+        <label class="fl"><span class="lbl"><span class="fieldnum">4</span> Nome da mãe <span class="req">*</span></span><input type="text" id="pMae"></label>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <label class="fl"><span class="lbl"><span class="fieldnum">21</span> CPF ou CNS <span class="req">*</span></span><input type="text" id="pDoc" class="mono"></label>
+        <label class="fl"><span class="lbl"><span class="fieldnum">5</span> Peso (kg) <span class="req">*</span></span><input type="number" id="pPeso" class="mono" step="0.1"></label>
+        <label class="fl"><span class="lbl"><span class="fieldnum">6</span> Altura (cm) <span class="req">*</span></span><input type="number" id="pAltura" class="mono"></label>
+        <label class="fl"><span class="lbl"><span class="fieldnum">20</span> Telefone</span><input type="tel" id="pTel" class="mono"></label>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <label class="fl"><span class="lbl"><span class="fieldnum">22</span> E-mail do paciente</span><input type="email" id="pEmail"></label>
+        <div>
+          <span class="lbl"><span class="fieldnum">19</span> Raça/Cor/Etnia <span class="req">*</span></span>
+          <div class="radio-row" id="racaRow"></div>
+          <input type="text" id="pEtnia" placeholder="Etnia (se indígena)" style="margin-top:8px;display:none">
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <span class="lbl"><span class="fieldnum">13</span> Atestado de capacidade — o paciente é considerado incapaz?</span>
+        <div class="radio-row">
+          <label class="chip" id="capNao"><input type="radio" name="incapaz" value="nao" checked> Não</label>
+          <label class="chip" id="capSim"><input type="radio" name="incapaz" value="sim"> Sim — indicar responsável</label>
+        </div>
+        <input type="text" id="pResp" placeholder="Nome do responsável" style="margin-top:8px;display:none">
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== BIBLIOTECA + MEDICAMENTOS ====== -->
+  <section class="card" id="cardMeds">
+    <div class="card-h" onclick="toggleCard('cardMeds')">
+      <span class="eyebrow">Autopreenche CID · diagnóstico · anamnese</span>
+      <h2>Medicamentos</h2>
+      <span class="chev">▾</span>
+    </div>
+    <div class="card-b">
+      <div class="libsearch">
+        <input type="text" id="libSearch" placeholder="Buscar medicamento, condição ou CID…" oninput="renderLib()">
+        <button class="tinybtn" onclick="openCustomMed()">+ cadastrar medicamento</button>
+      </div>
+      <div class="libgroups" id="libGroups"></div>
+      <div class="liblist" id="libList"></div>
+
+      <div style="margin:18px 0 6px;font-size:12px;font-weight:600;color:var(--ink-soft)">
+        <span class="fieldnum">7</span> &nbsp;Selecionados &nbsp;·&nbsp; <span class="fieldnum">8</span> quantidade por mês
+      </div>
+      <div id="medRows"></div>
+      <button class="addmed" onclick="addMedRow()">+ adicionar linha de medicamento manual</button>
+    </div>
+  </section>
+
+  <!-- ====== CLÍNICA ====== -->
+  <section class="card" id="cardClinica">
+    <div class="card-h" onclick="toggleCard('cardClinica')">
+      <span class="eyebrow">CID · diagnóstico · anamnese</span>
+      <h2>Quadro clínico</h2>
+      <span class="chev">▾</span>
+    </div>
+    <div class="card-b">
+      <div class="grid g2">
+        <label class="fl"><span class="lbl"><span class="fieldnum">9</span> CID-10 principal <span class="req">*</span></span><input type="text" id="cidPrinc" class="mono"></label>
+        <label class="fl"><span class="lbl"><span class="fieldnum">10</span> Diagnóstico</span><input type="text" id="diag"></label>
+      </div>
+      <label class="fl" style="margin-top:14px"><span class="lbl"><span class="fieldnum">11</span> Anamnese <span class="req">*</span></span><textarea id="anamnese" style="min-height:140px" placeholder="Selecione um medicamento para carregar um roteiro de anamnese, ou escreva livremente."></textarea></label>
+      <div style="margin-top:14px">
+        <span class="lbl"><span class="fieldnum">12</span> Realizou ou está em tratamento prévio da doença?</span>
+        <div class="radio-row">
+          <label class="chip on" id="tpNao"><input type="radio" name="tprev" value="nao" checked> Não</label>
+          <label class="chip" id="tpSim"><input type="radio" name="tprev" value="sim"> Sim — relatar</label>
+        </div>
+        <textarea id="tprevRelato" placeholder="Relato do tratamento prévio / atual" style="margin-top:8px;display:none;min-height:70px"></textarea>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <label class="fl"><span class="lbl"><span class="fieldnum">16</span> Data da solicitação <span class="req">*</span></span><input type="date" id="dataSol" class="mono"></label>
+        <div>
+          <span class="lbl"><span class="fieldnum">18</span> Campos do paciente preenchidos por</span>
+          <select id="preenchPor">
+            <option>Paciente</option><option>Mãe do paciente</option>
+            <option>Responsável (item 13)</option><option>Médico solicitante</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="notice">
+    <span style="font-size:15px">⚠</span>
+    <div><b>Confira antes de assinar.</b> As posologias e quantidades carregadas pela biblioteca são <b>valores-modelo editáveis</b>, não prescrições fechadas. Verifique dose, quantidade para 6 meses e critérios contra o <b>PCDT vigente</b> e a relação do CEAF/SES-SP. O LME oficial exige assinatura e carimbo do médico (campo 17) e assinatura do responsável pelo preenchimento (campo 23).</div>
+  </div>
+</div>
+
+<!-- ====== ACTION BAR ====== -->
+<div class="actions">
+  <div class="inner">
+    <button class="btn primary" onclick="gerarLME()">⎙ Gerar LME para imprimir / PDF</button>
+    <button class="btn ghost" onclick="saveDraft()">Salvar rascunho</button>
+    <button class="btn ghost" onclick="limpar()">Limpar paciente</button>
+    <span class="sp"></span>
+    <span class="savehint" id="globalHint">Dados do médico ficam salvos só neste navegador.</span>
+  </div>
+</div>
+
+<!-- ====== LME OFICIAL (somente impressão) ====== -->
+<div id="lme"></div>
+
+<script>
+/* ============================================================
+   BIBLIOTECA CEAF — valores-modelo EDITÁVEIS (conferir PCDT)
+   Estrutura: nome, forma, grupo, cids[], diag, dosePadrao,
+   qtdMensal (sugestão p/ auto-preenchimento), unidade, anamnese(template)
+   ============================================================ */
+const LIB=[
+ // ---- Endócrino / metabólico ----
+ {g:"Endócrino",nome:"Insulina glargina 100 UI/mL",forma:"refil/caneta 3 mL",cid:"E10.9",diag:"Diabetes mellitus tipo 1",dose:"dose basal individualizada (UI/dia)",qtd:5,un:"refis",
+  an:"Paciente com diabetes mellitus tipo 1, em insulinoterapia. Glicemias / HbA1c: [____]. Episódios de hipoglicemia com NPH: [____]. Justificativa para análogo de ação prolongada (falha/intolerância ao esquema NPH): [____]. Comorbidades: [____]."},
+ {g:"Endócrino",nome:"Insulina asparte 100 UI/mL",forma:"refil/caneta 3 mL",cid:"E10.9",diag:"Diabetes mellitus tipo 1",dose:"bolus prandial individualizado",qtd:5,un:"refis",
+  an:"DM1 em esquema basal-bolus. Controle glicêmico atual / HbA1c: [____]. Justificativa para análogo de ação rápida: [____]."},
+ {g:"Endócrino",nome:"Insulina degludeca 100 UI/mL",forma:"caneta 3 mL",cid:"E11.9",diag:"Diabetes mellitus tipo 2",dose:"dose basal 1x/dia",qtd:5,un:"canetas",
+  an:"Diabetes em uso de insulina basal. HbA1c: [____]. Hipoglicemias documentadas: [____]. Critérios para análogo de ação ultralonga: [____]."},
+ {g:"Endócrino",nome:"Tiamazol (metimazol) 10 mg",forma:"comprimido",cid:"E05.9",diag:"Tireotoxicose / hipertireoidismo",dose:"10–30 mg/dia conforme titulação",qtd:60,un:"comp.",
+  an:"Hipertireoidismo, TSH [____] / T4L [____]. TRAb: [____]. Etiologia provável: [____]. Sintomas: [____]."},
+
+ // ---- Cardiovascular ----
+ {g:"Cardiovascular",nome:"Sacubitril+valsartana 49/51 mg",forma:"comprimido",cid:"I50.0",diag:"Insuficiência cardíaca com FE reduzida",dose:"1 cp 12/12h (titular)",qtd:60,un:"comp.",
+  an:"ICFEr (FEVE [____]%), classe funcional NYHA [____], sintomática apesar de IECA/BRA + betabloqueador + antagonista mineralocorticoide em dose otimizada. PA / função renal / potássio: [____]."},
+ {g:"Cardiovascular",nome:"Sacubitril+valsartana 97/103 mg",forma:"comprimido",cid:"I50.0",diag:"Insuficiência cardíaca com FE reduzida",dose:"1 cp 12/12h",qtd:60,un:"comp.",
+  an:"ICFEr (FEVE [____]%), NYHA [____], em dose-alvo após titulação. Tolerância e função renal: [____]."},
+
+ // ---- Respiratório ----
+ {g:"Respiratório",nome:"Tiotrópio brometo 2,5 mcg",forma:"solução inalatória",cid:"J44.9",diag:"DPOC",dose:"2 inalações 1x/dia",qtd:1,un:"refil/mês",
+  an:"DPOC, VEF1/CVF pós-BD [____]; VEF1 [____]% predito. Dispneia mMRC [____], exacerbações/ano [____]. Tabagismo: [____] maços-ano. Terapia inalatória prévia: [____]."},
+ {g:"Respiratório",nome:"Budesonida+formoterol 200/6 mcg",forma:"cápsula/pó inalatório",cid:"J45.0",diag:"Asma persistente grave",dose:"1 inal 12/12h",qtd:1,un:"frasco/mês",
+  an:"Asma persistente grave, controle [____] (ACT/GINA step [____]). Exacerbações/ano: [____]. Adesão e técnica inalatória avaliadas: [____]."},
+ {g:"Respiratório",nome:"Omalizumabe 150 mg",forma:"injetável SC",cid:"J45.0",diag:"Asma alérgica grave",dose:"conforme IgE/peso",qtd:null,un:"frascos",
+  an:"Asma alérgica grave refratária a CI+LABA em dose alta. IgE sérica [____] UI/mL, peso [____] kg. Sensibilização a aeroalérgeno perene: [____]. Exacerbações: [____]."},
+
+ // ---- Neurologia ----
+ {g:"Neurologia",nome:"Lamotrigina 100 mg",forma:"comprimido",cid:"G40.9",diag:"Epilepsia",dose:"titular até 100–200 mg/dia",qtd:60,un:"comp.",
+  an:"Epilepsia, tipo de crise [____], frequência [____]. Fármacos prévios e resposta: [____]. Justificativa para lamotrigina: [____]."},
+ {g:"Neurologia",nome:"Topiramato 50 mg",forma:"comprimido",cid:"G40.9",diag:"Epilepsia",dose:"50–200 mg/dia",qtd:60,un:"comp.",
+  an:"Epilepsia / [____]. Crises: [____]. Tratamentos anteriores: [____]."},
+ {g:"Neurologia",nome:"Levetiracetam 750 mg",forma:"comprimido",cid:"G40.9",diag:"Epilepsia",dose:"500–1500 mg 12/12h",qtd:60,un:"comp.",
+  an:"Epilepsia, tipo [____], frequência [____]. FAEs prévios: [____]. Função renal: [____]."},
+ {g:"Neurologia",nome:"Clobazam 20 mg",forma:"comprimido",cid:"G40.9",diag:"Epilepsia",dose:"10–40 mg/dia",qtd:60,un:"comp.",
+  an:"Epilepsia em terapia adjuvante. Controle de crises com esquema atual: [____]."},
+ {g:"Neurologia",nome:"Gabapentina 300 mg",forma:"cápsula",cid:"G40.9",diag:"Epilepsia / dor neuropática",dose:"300–1200 mg 8/8h",qtd:90,un:"caps.",
+  an:"[Epilepsia / dor neuropática]. Quadro: [____]. Terapias prévias e resposta: [____]."},
+ {g:"Neurologia",nome:"Pregabalina 75 mg",forma:"cápsula",cid:"G62.9",diag:"Dor neuropática (neuropatia)",dose:"75–150 mg 12/12h",qtd:60,un:"caps.",
+  an:"Dor neuropática [diabética/pós-herpética/outra]. Intensidade (EVA) [____]. Falha de amitriptilina/gabapentina: [____]."},
+ {g:"Neurologia",nome:"Donepezila 10 mg",forma:"comprimido",cid:"G30.9",diag:"Doença de Alzheimer",dose:"5–10 mg 1x/dia",qtd:30,un:"comp.",
+  an:"Doença de Alzheimer, MEEM [____], CDR [____]. Início dos sintomas: [____]. Neuroimagem: [____]. Exclusão de causas reversíveis: [____]."},
+ {g:"Neurologia",nome:"Rivastigmina 9,5 mg/24h",forma:"adesivo transdérmico",cid:"G30.9",diag:"Doença de Alzheimer",dose:"1 adesivo/dia",qtd:30,un:"adesivos",
+  an:"Alzheimer leve a moderada, MEEM [____]. Intolerância a anticolinesterásico oral: [____]."},
+ {g:"Neurologia",nome:"Memantina 10 mg",forma:"comprimido",cid:"G30.9",diag:"Doença de Alzheimer (mod–grave)",dose:"10 mg 12/12h",qtd:60,un:"comp.",
+  an:"Alzheimer moderada a grave, MEEM [____], CDR [____]. Em associação/monoterapia: [____]."},
+ {g:"Neurologia",nome:"Pramipexol 0,25 mg",forma:"comprimido",cid:"G20",diag:"Doença de Parkinson",dose:"titular conforme resposta",qtd:90,un:"comp.",
+  an:"Doença de Parkinson, Hoehn-Yahr [____]. Sintomas predominantes: [____]. Resposta a levodopa: [____]."},
+ {g:"Neurologia",nome:"Riluzol 50 mg",forma:"comprimido",cid:"G12.2",diag:"Esclerose lateral amiotrófica",dose:"1 cp 12/12h",qtd:60,un:"comp.",
+  an:"ELA confirmada por [____]. Função respiratória / deglutição: [____]. Transaminases basais: [____]."},
+
+ // ---- Psiquiatria ----
+ {g:"Psiquiatria",nome:"Risperidona 2 mg",forma:"comprimido",cid:"F20.9",diag:"Esquizofrenia",dose:"2–6 mg/dia",qtd:60,un:"comp.",
+  an:"Esquizofrenia, evolução [____]. Sintomas positivos/negativos: [____]. Antipsicóticos prévios e resposta: [____]. Acompanhamento em CAPS: [____]."},
+ {g:"Psiquiatria",nome:"Olanzapina 10 mg",forma:"comprimido",cid:"F20.9",diag:"Esquizofrenia",dose:"10–20 mg/dia",qtd:30,un:"comp.",
+  an:"Esquizofrenia. Resposta/intolerância a antipsicótico prévio: [____]. Perfil metabólico: [____]."},
+ {g:"Psiquiatria",nome:"Quetiapina 200 mg",forma:"comprimido",cid:"F20.9",diag:"Esquizofrenia / transtorno afetivo",dose:"individualizada",qtd:60,un:"comp.",
+  an:"[Esquizofrenia / transtorno bipolar]. Quadro atual: [____]. Tratamentos prévios: [____]."},
+ {g:"Psiquiatria",nome:"Clozapina 100 mg",forma:"comprimido",cid:"F20.9",diag:"Esquizofrenia refratária",dose:"titular com hemograma",qtd:60,un:"comp.",
+  an:"Esquizofrenia refratária (falha de ≥2 antipsicóticos: [____]). Hemograma de controle: [____]. Monitorização de agranulocitose pactuada."},
+ {g:"Psiquiatria",nome:"Ziprasidona 80 mg",forma:"cápsula",cid:"F20.9",diag:"Esquizofrenia",dose:"40–80 mg 12/12h",qtd:60,un:"caps.",
+  an:"Esquizofrenia. Justificativa (perfil metabólico/intolerância prévia): [____]. ECG/QTc: [____]."},
+
+ // ---- Reumatologia / imunologia ----
+ {g:"Reumatologia",nome:"Metotrexato 2,5 mg",forma:"comprimido",cid:"M06.9",diag:"Artrite reumatoide",dose:"7,5–25 mg 1x/semana",qtd:40,un:"comp.",
+  an:"Artrite reumatoide, atividade (DAS28/CDAI) [____]. Tempo de doença: [____]. Ácido fólico associado. Hemograma/transaminases: [____]."},
+ {g:"Reumatologia",nome:"Leflunomida 20 mg",forma:"comprimido",cid:"M06.9",diag:"Artrite reumatoide",dose:"20 mg 1x/dia",qtd:30,un:"comp.",
+  an:"AR ativa com resposta inadequada/intolerância a metotrexato: [____]. Atividade de doença: [____]."},
+ {g:"Reumatologia",nome:"Adalimumabe 40 mg",forma:"injetável SC",cid:"M06.9",diag:"Artrite reumatoide (biológico)",dose:"40 mg a cada 14 dias",qtd:2,un:"seringas",
+  an:"AR de moderada a alta atividade refratária a ≥2 MMCD sintéticos ([____]). Rastreio de TB latente / hepatites: [____]. Atividade: [____]."},
+ {g:"Reumatologia",nome:"Hidroxicloroquina 400 mg",forma:"comprimido",cid:"M32.9",diag:"Lúpus eritematoso sistêmico",dose:"5 mg/kg/dia",qtd:30,un:"comp.",
+  an:"LES, manifestações [____]. Avaliação oftalmológica de base: [____]."},
+
+ // ---- Gastro ----
+ {g:"Gastro",nome:"Mesalazina 800 mg",forma:"comprimido",cid:"K51.9",diag:"Retocolite ulcerativa",dose:"2,4–4,8 g/dia",qtd:90,un:"comp.",
+  an:"Retocolite ulcerativa, extensão [____], atividade (Mayo) [____]. Tratamento atual: [____]."},
+ {g:"Gastro",nome:"Azatioprina 50 mg",forma:"comprimido",cid:"K50.9",diag:"Doença de Crohn / imunossupressão",dose:"2–2,5 mg/kg/dia",qtd:60,un:"comp.",
+  an:"[Doença de Crohn / RCU / outra]. Corticodependência: [____]. TPMT / hemograma: [____]."},
+ {g:"Gastro",nome:"Ácido ursodesoxicólico 300 mg",forma:"comprimido",cid:"K74.3",diag:"Colangite biliar primária",dose:"13–15 mg/kg/dia",qtd:90,un:"comp.",
+  an:"Colangite biliar primária / [____]. FA / GGT / bilirrubinas: [____]. Anti-mitocôndria: [____]."},
+
+ // ---- Nefrologia ----
+ {g:"Nefrologia",nome:"Alfaepoetina 4.000 UI",forma:"injetável",cid:"D63.8",diag:"Anemia na doença renal crônica",dose:"conforme Hb / peso",qtd:null,un:"frascos",
+  an:"Anemia da DRC (TFG [____] mL/min). Hb [____] g/dL. Ferro/ferritina/saturação de transferrina: [____]. Reposição de ferro avaliada."},
+ {g:"Nefrologia",nome:"Calcitriol 0,25 mcg",forma:"cápsula",cid:"N18.9",diag:"DRC / hipoparatireoidismo",dose:"0,25–0,5 mcg/dia",qtd:30,un:"caps.",
+  an:"DRC estágio [____] / hipoparatireoidismo. Cálcio / fósforo / PTH: [____]."},
+ {g:"Nefrologia",nome:"Sevelâmer 800 mg",forma:"comprimido",cid:"N18.9",diag:"Hiperfosfatemia na DRC",dose:"com as refeições",qtd:90,un:"comp.",
+  an:"DRC em diálise, hiperfosfatemia (fósforo [____]). Controle dietético insuficiente: [____]."},
+
+ // ---- Oftalmo ----
+ {g:"Oftalmo",nome:"Latanoprosta 0,005% colírio",forma:"frasco 2,5 mL",cid:"H40.9",diag:"Glaucoma / hipertensão ocular",dose:"1 gota à noite (olho[s] afetado[s])",qtd:1,un:"frasco/mês",
+  an:"Glaucoma [primário de ângulo aberto / outro], PIO [____] mmHg. Campo visual / disco óptico: [____]. Resposta a hipotensor prévio: [____]."},
+ {g:"Oftalmo",nome:"Brimonidina 0,2% colírio",forma:"frasco 5 mL",cid:"H40.9",diag:"Glaucoma / hipertensão ocular",dose:"1 gota 12/12h",qtd:1,un:"frasco/mês",
+  an:"Glaucoma, PIO alvo não atingida com [____]. Tolerância: [____]."},
+
+ // ---- Osteometabólico ----
+ {g:"Osteometabólico",nome:"Risedronato 35 mg",forma:"comprimido",cid:"M81.9",diag:"Osteoporose",dose:"35 mg 1x/semana",qtd:4,un:"comp.",
+  an:"Osteoporose (T-score [____]). Fratura por fragilidade prévia: [____]. Cálcio/vitamina D / função renal: [____]."},
+ {g:"Osteometabólico",nome:"Raloxifeno 60 mg",forma:"comprimido",cid:"M81.9",diag:"Osteoporose pós-menopausa",dose:"60 mg 1x/dia",qtd:30,un:"comp.",
+  an:"Osteoporose pós-menopausa, T-score [____]. Contraindicação/intolerância a bisfosfonato: [____]. Risco tromboembólico avaliado."},
+
+ // ---- Hematologia ----
+ {g:"Hematologia",nome:"Hidroxiureia 500 mg",forma:"cápsula",cid:"D57.1",diag:"Anemia falciforme",dose:"15–35 mg/kg/dia",qtd:60,un:"caps.",
+  an:"Anemia falciforme, crises vaso-oclusivas/ano [____]. Hemograma / reticulócitos: [____]. Função renal/hepática: [____]."},
+];
+
+const GROUPS=["Todos","Endócrino","Cardiovascular","Respiratório","Neurologia","Psiquiatria","Reumatologia","Gastro","Nefrologia","Oftalmo","Osteometabólico","Hematologia"];
+const RACAS=["Branca","Preta","Parda","Amarela","Indígena","Sem informação"];
+
+let activeGroup="Todos";
+let meds=[]; // linhas selecionadas {nome,cid,q:[6]}
+
+/* ---------- persistência ---------- */
+const LS_PRESC="lme_prescritor_v1";
+const LS_CUSTOM="lme_custom_meds_v1";
+const LS_DRAFTS="lme_drafts_v1";
+
+function loadPrescritor(){
+  try{const d=JSON.parse(localStorage.getItem(LS_PRESC)||"{}");
+    cnes.value=d.cnes||""; estab.value=d.estab||""; medico.value=d.medico||"";
+    cnsMed.value=d.cnsMed||""; crm.value=d.crm||"";
+    if(d.medico) document.getElementById('cardPrescritor').classList.add('collapsed');
+  }catch(e){}
+}
+function savePrescritor(){
+  const d={cnes:cnes.value,estab:estab.value,medico:medico.value,cnsMed:cnsMed.value,crm:crm.value};
+  localStorage.setItem(LS_PRESC,JSON.stringify(d));
+  const el=document.getElementById('prescritorSaved');
+  el.textContent="✓ salvo "+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  setTimeout(()=>document.getElementById('cardPrescritor').classList.add('collapsed'),600);
+}
+function customMeds(){try{return JSON.parse(localStorage.getItem(LS_CUSTOM)||"[]")}catch(e){return[]}}
+function fullLib(){return LIB.concat(customMeds())}
+
+/* ---------- UI: cards ---------- */
+function toggleCard(id){document.getElementById(id).classList.toggle('collapsed')}
+
+/* ---------- raça chips ---------- */
+function renderRaca(){
+  const row=document.getElementById('racaRow'); row.innerHTML="";
+  RACAS.forEach(r=>{
+    const l=document.createElement('label'); l.className="chip"; l.dataset.raca=r;
+    l.innerHTML=`<input type="radio" name="raca" value="${r}"> ${r}`;
+    l.onclick=()=>{document.querySelectorAll('#racaRow .chip').forEach(c=>c.classList.remove('on'));
+      l.classList.add('on'); l.querySelector('input').checked=true;
+      document.getElementById('pEtnia').style.display = r==="Indígena"?"block":"none";};
+    row.appendChild(l);
+  });
+}
+
+/* ---------- biblioteca ---------- */
+function renderGroups(){
+  const c=document.getElementById('libGroups'); c.innerHTML="";
+  GROUPS.forEach(g=>{
+    const t=document.createElement('span'); t.className="gtag"+(g===activeGroup?" on":"");
+    t.textContent=g; t.onclick=()=>{activeGroup=g;renderGroups();renderLib()};
+    c.appendChild(t);
+  });
+}
+function renderLib(){
+  const q=(document.getElementById('libSearch').value||"").toLowerCase().trim();
+  const list=document.getElementById('libList'); list.innerHTML="";
+  fullLib().filter(m=>{
+    if(activeGroup!=="Todos" && m.g!==activeGroup) return false;
+    if(!q) return true;
+    return (m.nome+" "+m.diag+" "+m.cid+" "+m.g).toLowerCase().includes(q);
+  }).forEach(m=>{
+    const el=document.createElement('div'); el.className="libitem";
+    el.innerHTML=`<div class="n">${m.nome}</div>
+      <div class="meta"><b>${m.cid}</b><span>${m.diag}</span></div>
+      <div class="meta"><span>${m.forma||""}</span><span>${m.dose||""}</span></div>`;
+    el.onclick=()=>pickMed(m);
+    list.appendChild(el);
+  });
+  if(!list.children.length) list.innerHTML=`<div style="color:var(--ink-soft);font-size:13px;padding:8px">Nada encontrado. Use “+ cadastrar medicamento” para adicionar à sua biblioteca.</div>`;
+}
+
+function pickMed(m){
+  // adiciona linha de medicamento
+  const q=m.qtd!=null?m.qtd:"";
+  meds.push({nome:m.nome+(m.forma?" — "+m.forma:""),cid:m.cid,q:[q,q,q,q,q,q]});
+  renderMedRows();
+  // autopreenche clínica se vazio
+  if(!cidPrinc.value) cidPrinc.value=m.cid;
+  if(!diag.value) diag.value=m.diag;
+  // anamnese: anexa template
+  const cur=anamnese.value.trim();
+  const tpl=m.an||"";
+  if(tpl){
+    anamnese.value = cur ? cur+"\n\n"+tpl : tpl;
+  }
+  // feedback
+  const hint=document.getElementById('globalHint');
+  hint.textContent="✓ "+m.nome+" adicionado"; setTimeout(()=>hint.textContent="Dados do médico ficam salvos só neste navegador.",2500);
+}
+
+/* ---------- linhas de medicamento ---------- */
+function renderMedRows(){
+  const c=document.getElementById('medRows'); c.innerHTML="";
+  meds.forEach((m,i)=>{
+    const row=document.createElement('div'); row.className="medrow";
+    row.innerHTML=`
+      <div class="medrow-h">
+        <span class="idx">${i+1}</span>
+        <input type="text" class="medname" value="${escapeAttr(m.nome)}" oninput="meds[${i}].nome=this.value">
+        <input type="text" class="mono" style="width:90px" value="${escapeAttr(m.cid)}" oninput="meds[${i}].cid=this.value" placeholder="CID">
+        <button class="del" onclick="removeMed(${i})" title="Remover">×</button>
+      </div>
+      <div class="medqline">
+        <div>
+          <span class="lbl" style="margin-bottom:4px">Quantidade mensal</span>
+          <input type="text" class="mono" id="qmes${i}" value="${escapeAttr(m.q[0])}" placeholder="ex.: 60">
+        </div>
+        <div style="display:flex;align-items:end">
+          <button class="tinybtn" onclick="fill6(${i})">→ aplicar aos 6 meses</button>
+        </div>
+        <div></div>
+      </div>
+      <div class="months">
+        ${[1,2,3,4,5,6].map(n=>`<div class="m"><span>${n}º mês</span><input type="text" value="${escapeAttr(m.q[n-1])}" oninput="meds[${i}].q[${n-1}]=this.value"></div>`).join("")}
+      </div>`;
+    c.appendChild(row);
+  });
+  if(meds.length>=5){
+    document.querySelector('.addmed').style.display='none';
+  }else{
+    const a=document.querySelector('.addmed'); if(a) a.style.display='block';
+  }
+}
+function fill6(i){
+  const v=document.getElementById('qmes'+i).value;
+  meds[i].q=[v,v,v,v,v,v]; renderMedRows();
+}
+function addMedRow(){
+  if(meds.length>=5) return;
+  meds.push({nome:"",cid:"",q:["","","","","",""]}); renderMedRows();
+}
+function removeMed(i){meds.splice(i,1); renderMedRows();}
+
+/* ---------- radios extras ---------- */
+function bindRadios(){
+  document.querySelectorAll('input[name=incapaz]').forEach(r=>r.onchange=()=>{
+    const sim=document.querySelector('input[name=incapaz]:checked').value==="sim";
+    document.getElementById('pResp').style.display=sim?"block":"none";
+    document.getElementById('capSim').classList.toggle('on',sim);
+    document.getElementById('capNao').classList.toggle('on',!sim);
+  });
+  document.querySelectorAll('input[name=tprev]').forEach(r=>r.onchange=()=>{
+    const sim=document.querySelector('input[name=tprev]:checked').value==="sim";
+    document.getElementById('tprevRelato').style.display=sim?"block":"none";
+    document.getElementById('tpSim').classList.toggle('on',sim);
+    document.getElementById('tpNao').classList.toggle('on',!sim);
+  });
+}
+
+/* ---------- cadastro de medicamento custom ---------- */
+function openCustomMed(){
+  const nome=prompt("Nome + apresentação do medicamento:"); if(!nome) return;
+  const cid=prompt("CID-10:")||"";
+  const dg=prompt("Diagnóstico:")||"";
+  const g=prompt("Grupo (Endócrino, Neurologia, etc.):","Outros")||"Outros";
+  const qtd=prompt("Quantidade mensal sugerida (número, opcional):")||"";
+  const an=prompt("Roteiro de anamnese (opcional):")||"";
+  const arr=customMeds();
+  arr.push({nome,cid,diag:dg,g,forma:"",dose:"",qtd:qtd?Number(qtd):null,un:"",an});
+  localStorage.setItem(LS_CUSTOM,JSON.stringify(arr));
+  if(!GROUPS.includes(g)){GROUPS.push(g);renderGroups();}
+  renderLib();
+}
+
+/* ---------- rascunhos (opt-in) ---------- */
+function collectState(){
+  return {
+    p:{nome:pNome.value,mae:pMae.value,doc:pDoc.value,peso:pPeso.value,altura:pAltura.value,
+       tel:pTel.value,email:pEmail.value,
+       raca:(document.querySelector('input[name=raca]:checked')||{}).value||"",etnia:pEtnia.value,
+       incapaz:document.querySelector('input[name=incapaz]:checked').value,resp:pResp.value},
+    c:{cid:cidPrinc.value,diag:diag.value,anamnese:anamnese.value,
+       tprev:document.querySelector('input[name=tprev]:checked').value,tprevR:tprevRelato.value,
+       data:dataSol.value,por:preenchPor.value},
+    meds:meds
+  };
+}
+function saveDraft(){
+  const st=collectState();
+  if(!st.p.nome){alert("Informe ao menos o nome do paciente para salvar o rascunho.");return;}
+  const arr=getDrafts(); arr.unshift({id:Date.now(),nome:st.p.nome,when:new Date().toLocaleString('pt-BR'),st});
+  localStorage.setItem(LS_DRAFTS,JSON.stringify(arr.slice(0,30)));
+  const hint=document.getElementById('globalHint');
+  hint.textContent="✓ rascunho salvo (somente neste navegador)";
+  setTimeout(()=>hint.textContent="Dados do médico ficam salvos só neste navegador.",2500);
+}
+function getDrafts(){try{return JSON.parse(localStorage.getItem(LS_DRAFTS)||"[]")}catch(e){return[]}}
+function openDrafts(){
+  const arr=getDrafts();
+  if(!arr.length){alert("Nenhum rascunho salvo.");return;}
+  const list=arr.map((d,i)=>`${i+1}. ${d.nome} — ${d.when}`).join("\n");
+  const pick=prompt("Rascunhos salvos (somente neste navegador):\n\n"+list+"\n\nDigite o número para CARREGAR, ou 0 para apagar todos:");
+  if(pick===null) return;
+  const n=Number(pick);
+  if(n===0){if(confirm("Apagar todos os rascunhos?")){localStorage.removeItem(LS_DRAFTS);} return;}
+  const d=arr[n-1]; if(!d) return;
+  loadState(d.st);
+}
+function loadState(st){
+  pNome.value=st.p.nome||"";pMae.value=st.p.mae||"";pDoc.value=st.p.doc||"";
+  pPeso.value=st.p.peso||"";pAltura.value=st.p.altura||"";pTel.value=st.p.tel||"";pEmail.value=st.p.email||"";
+  pEtnia.value=st.p.etnia||"";
+  if(st.p.raca){const el=[...document.querySelectorAll('#racaRow .chip')].find(c=>c.dataset.raca===st.p.raca); if(el) el.click();}
+  document.querySelector(`input[name=incapaz][value=${st.p.incapaz||'nao'}]`).checked=true;
+  document.querySelector('input[name=incapaz]:checked').dispatchEvent(new Event('change'));
+  pResp.value=st.p.resp||"";
+  cidPrinc.value=st.c.cid||"";diag.value=st.c.diag||"";anamnese.value=st.c.anamnese||"";
+  document.querySelector(`input[name=tprev][value=${st.c.tprev||'nao'}]`).checked=true;
+  document.querySelector('input[name=tprev]:checked').dispatchEvent(new Event('change'));
+  tprevRelato.value=st.c.tprevR||"";dataSol.value=st.c.data||"";preenchPor.value=st.c.por||"Paciente";
+  meds=st.meds||[]; renderMedRows();
+}
+
+function limpar(){
+  if(!confirm("Limpar os dados do paciente e medicamentos? (Seus dados de médico permanecem salvos.)"))return;
+  ['pNome','pMae','pDoc','pPeso','pAltura','pTel','pEmail','pEtnia','pResp','cidPrinc','diag','anamnese','tprevRelato'].forEach(id=>document.getElementById(id).value="");
+  document.querySelectorAll('#racaRow .chip').forEach(c=>c.classList.remove('on'));
+  document.querySelector('input[name=incapaz][value=nao]').checked=true;
+  document.querySelector('input[name=incapaz]:checked').dispatchEvent(new Event('change'));
+  document.querySelector('input[name=tprev][value=nao]').checked=true;
+  document.querySelector('input[name=tprev]:checked').dispatchEvent(new Event('change'));
+  meds=[]; renderMedRows(); setToday();
+}
+
+/* ---------- util ---------- */
+function escapeAttr(s){return String(s==null?"":s).replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function setToday(){const d=new Date();dataSol.value=d.toISOString().slice(0,10);}
+function fmtDate(iso){if(!iso)return"____/____/______";const[a,m,d]=iso.split("-");return `${d}/${m}/${a}`;}
+
+/* ---------- GERAR LME (impressão) ---------- */
+function gerarLME(){
+  const raca=(document.querySelector('input[name=raca]:checked')||{}).value||"";
+  const incapaz=document.querySelector('input[name=incapaz]:checked').value==="sim";
+  const tprev=document.querySelector('input[name=tprev]:checked').value==="sim";
+  const ckRaca=r=>`<span class="ck"><span class="box">${raca===r?"X":""}</span>${r}</span>`;
+  const medRowsHtml=[0,1,2,3,4].map(i=>{
+    const m=meds[i];
+    const nm=m?esc(m.nome):""; const cd=m?esc(m.cid):"";
+    const q=n=>m&&m.q[n]!=null?esc(m.q[n]):"";
+    return `<tr><td style="text-align:center">${i+1}</td><td>${nm}</td><td style="text-align:center">${cd}</td>
+      <td style="text-align:center">${q(0)}</td><td style="text-align:center">${q(1)}</td><td style="text-align:center">${q(2)}</td>
+      <td style="text-align:center">${q(3)}</td><td style="text-align:center">${q(4)}</td><td style="text-align:center">${q(5)}</td></tr>`;
+  }).join("");
+
+  document.getElementById('lme').innerHTML=`
+  <div class="lme-page">
+    <div class="lme-head">
+      <div class="gov">Ministério da Saúde &nbsp;·&nbsp; Secretaria de Estado da Saúde &nbsp;·&nbsp; Sistema Único de Saúde</div>
+      <div class="ttl">LAUDO PARA SOLICITAÇÃO, AVALIAÇÃO E AUTORIZAÇÃO DE MEDICAMENTO(S)</div>
+      <div class="sub">Componente Especializado da Assistência Farmacêutica — CEAF</div>
+    </div>
+    <div class="legend"><span>* Campos de preenchimento obrigatório</span><span>Campos exclusivos do médico solicitante</span></div>
+
+    <table class="lme">
+      <tr>
+        <td style="width:22%"><span class="fnum">1 · Nº CNES *</span><div class="fval">${esc(cnes.value)}</div></td>
+        <td colspan="2"><span class="fnum">2 · Estabelecimento solicitante</span><div class="fval">${esc(estab.value)}</div></td>
+      </tr>
+      <tr>
+        <td colspan="2"><span class="fnum">3 · Nome completo do paciente *</span><div class="fval big">${esc(pNome.value)}</div></td>
+        <td><span class="fnum">4 · Nome da mãe *</span><div class="fval">${esc(pMae.value)}</div></td>
+      </tr>
+      <tr>
+        <td><span class="fnum">21 · CPF ou CNS *</span><div class="fval">${esc(pDoc.value)}</div></td>
+        <td><span class="fnum">5 · Peso * (kg)</span><div class="fval">${esc(pPeso.value)}</div></td>
+        <td><span class="fnum">6 · Altura * (cm)</span><div class="fval">${esc(pAltura.value)}</div></td>
+      </tr>
+      <tr>
+        <td><span class="fnum">20 · Telefone</span><div class="fval">${esc(pTel.value)}</div></td>
+        <td colspan="2"><span class="fnum">22 · E-mail do paciente</span><div class="fval">${esc(pEmail.value)}</div></td>
+      </tr>
+      <tr>
+        <td colspan="3"><span class="fnum">19 · Raça/Cor/Etnia informada *</span>
+          <div class="checks">${RACAS.map(ckRaca).join("")}${raca==="Indígena"&&pEtnia.value?` &nbsp;Etnia: ${esc(pEtnia.value)}`:""}</div>
+        </td>
+      </tr>
+    </table>
+
+    <table class="meds">
+      <tr><th style="width:4%">#</th><th style="width:34%">7 · Medicamento(s) *</th><th style="width:10%">9 · CID-10 *</th>
+      <th>1º mês</th><th>2º mês</th><th>3º mês</th><th>4º mês</th><th>5º mês</th><th>6º mês</th></tr>
+      <tr><td colspan="3" style="text-align:right;font-size:6.5pt;font-weight:700">8 · Quantidade solicitada →</td>
+      <td colspan="6" style="font-size:6.5pt;text-align:center">(por mês de tratamento)</td></tr>
+      ${medRowsHtml}
+    </table>
+
+    <table class="lme" style="margin-top:0">
+      <tr><td><span class="fnum">10 · Diagnóstico</span><div class="fval">${esc(diag.value)} &nbsp; <b>CID-10:</b> ${esc(cidPrinc.value)}</div></td></tr>
+      <tr><td><span class="fnum">11 · Anamnese *</span><div class="fval anamn">${esc(anamnese.value)}</div></td></tr>
+      <tr><td><span class="fnum">12 · Realizou/está em tratamento prévio da doença? *</span>
+        <div class="checks"><span class="ck"><span class="box">${tprev?"":"X"}</span>Não</span>
+        <span class="ck"><span class="box">${tprev?"X":""}</span>Sim — relatar:</span> ${tprev?esc(tprevRelato.value):""}</div></td></tr>
+      <tr><td><span class="fnum">13 · Atestado de capacidade — paciente considerado incapaz?</span>
+        <div class="checks"><span class="ck"><span class="box">${incapaz?"":"X"}</span>Não</span>
+        <span class="ck"><span class="box">${incapaz?"X":""}</span>Sim — responsável:</span> ${incapaz?esc(pResp.value):""}</div></td></tr>
+    </table>
+
+    <table class="lme" style="margin-top:0">
+      <tr>
+        <td style="width:50%"><span class="fnum">14 · Médico solicitante *</span><div class="fval">${esc(medico.value)}</div></td>
+        <td><span class="fnum">15 · CNS do médico *</span><div class="fval">${esc(cnsMed.value)}</div></td>
+        <td><span class="fnum">16 · Data *</span><div class="fval">${fmtDate(dataSol.value)}</div></td>
+      </tr>
+      <tr>
+        <td><span class="fnum">18 · Campos do paciente preenchidos por</span><div class="fval">${esc(preenchPor.value)}</div></td>
+        <td colspan="2"><span class="fnum">17 · Assinatura e carimbo do médico *</span>
+          <div class="sig">${esc(medico.value)} — Médico — ${esc(crm.value)}</div></td>
+      </tr>
+      <tr><td colspan="3"><span class="fnum">23 · Assinatura do responsável pelo preenchimento *</span>
+        <div class="sig" style="border-top:.6pt solid #000;margin-top:18pt"></div></td></tr>
+    </table>
+  </div>`;
+
+  window.print();
+}
+
+/* ---------- tema ---------- */
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  const nx=cur==="dark"?"":"dark";
+  if(nx) document.documentElement.setAttribute('data-theme',nx);
+  else document.documentElement.removeAttribute('data-theme');
+  localStorage.setItem('lme_theme',nx);
+}
+
+/* ---------- init ---------- */
+document.getElementById('themeBtn').onclick=toggleTheme;
+document.getElementById('draftBtn').onclick=openDrafts;
+if(localStorage.getItem('lme_theme')==="dark") document.documentElement.setAttribute('data-theme','dark');
+renderRaca(); renderGroups(); renderLib(); renderMedRows(); bindRadios();
+loadPrescritor(); setToday();
+</script>
+</body>
+</html>
